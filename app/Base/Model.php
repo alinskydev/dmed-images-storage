@@ -44,6 +44,10 @@ class Model extends BaseModel
         return $date->format($this->dateFormat ?? 'Y-m-d H:i:s');
     }
 
+    public function getService(): ModelService
+    {
+        return new ModelService($this);
+    }
 
     protected function setKeysForSaveQuery($query)
     {
