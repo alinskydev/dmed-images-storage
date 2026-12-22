@@ -38,7 +38,7 @@ class ResourceController extends Controller
 
     public function resolveRouteModel(string $value): Model
     {
-        return $this->query()->where($this->model->getKeyName(), $value)->firstOrFail();
+        return $this->query()->findOrFail($value);
     }
 
     public function index(): JsonResponse

@@ -35,7 +35,6 @@ class CompressImageJob extends Job
     {
         return Image::query()
             ->where('user_id', $this->userId)
-            ->whereKey($this->imageId)
-            ->first();
+            ->find($this->imageId);
     }
 }
