@@ -15,7 +15,7 @@ class _TestCase extends DomainTestCase
     {
         return [
             'user_2.images_count' => Image::query()->where('user_id', 2)->count(),
-            'user_2.files_count' => count(Storage::files('images/2')),
+            'user_2.files_count' => count(Storage::allFiles('images/2')),
         ];
     }
 

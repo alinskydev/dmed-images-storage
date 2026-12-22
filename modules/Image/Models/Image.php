@@ -12,10 +12,11 @@ use Modules\Image\Services\Image\ImageService;
 /**
  * @property int $id
  * @property int $user_id
+ * @property string $status
  * @property string $hash
  * @property string $path
  * @property string $original_name
- * @property int $size
+ * @property ?int $size
  * @property int $width
  * @property int $height
  * @property string $created_at

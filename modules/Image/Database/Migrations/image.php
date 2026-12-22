@@ -4,6 +4,7 @@ use App\Helpers\Database\DatabaseMigrationPartitionHelper;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Modules\Image\Enums\ImageStatusEnum;
 
 return new class() extends Migration
 {
@@ -16,10 +17,11 @@ return new class() extends Migration
                 Schema::create($table, function (Blueprint $table) {
                     $table->id();
                     $table->bigInteger('user_id')->index();
+                    $table->enum('status', ImageStatusEnum::values());
                     $table->string('hash', 64);
                     $table->string('path');
                     $table->string('original_name');
-                    $table->integer('size');
+                    $table->integer('size')->nullable();
                     $table->integer('width');
                     $table->integer('height');
                     $table->timestamp('created_at')->index();

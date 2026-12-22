@@ -5,6 +5,7 @@ namespace Http\Client\Image\Tests\Image;
 use App\Testing\Feature\Helpers\FormHelper;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Modules\Image\Models\Image;
 
 class CreateTest extends _TestCase
 {
@@ -67,9 +68,8 @@ class CreateTest extends _TestCase
 
     private function deleteCreatedFile(): void
     {
-        $userId = $this->response->json('user_id');
-        $hash = $this->response->json('hash');
+        $path = Image::query()->whereKey($this->response->json('id'))->value('path');
 
-        Storage::delete("images/$userId/$hash.webp");
+        Storage::delete($path);
     }
 }

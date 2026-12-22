@@ -11,7 +11,7 @@ class CreateTest extends _TestCase
 {
     protected function getValues(): array
     {
-        $paths = Storage::files('images/2');
+        $paths = Storage::allFiles('images/2');
         $pathsWithPhp = array_filter($paths, fn($path) => str_contains(Storage::get($path), '<?php'));
 
         return [
@@ -26,6 +26,7 @@ class CreateTest extends _TestCase
             callback: fn() => $this->createImage(FormHelper::files()),
             expected: [
                 'user_2.images_count' => [2, 3],
+                'user_2.ready_images_count' => [2, 3],
                 'user_2.files_count' => [0, 1],
             ],
         );
@@ -41,6 +42,7 @@ class CreateTest extends _TestCase
             callback: fn() => $this->createImage(UploadedFile::fake()->createWithContent('image.png', $content)),
             expected: [
                 'user_2.images_count' => [2, 3],
+                'user_2.ready_images_count' => [2, 3],
                 'user_2.files_count' => [0, 1],
             ],
         );
