@@ -66,6 +66,18 @@ class CreateTest extends _TestCase
         );
     }
 
+    public function test_error___throttle(): void
+    {
+        $this->sendRequest(
+            method: 'POST',
+            body: [
+                'file' => FormHelper::files(name: 'image.gif', mime: 'image/gif'),
+            ],
+            assertStatus: 422,
+            throttleCount: 30,
+        );
+    }
+
     private function deleteCreatedFile(): void
     {
         $path = Image::query()->whereKey($this->response->json('id'))->value('path');

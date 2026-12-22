@@ -9,6 +9,8 @@ Route::prefix('image')
             ->group(function () {
                 Route::get('{model}/download', [ImageController::class, 'download'])->name('download');
 
-                Route::apiResource('', ImageController::class)->only(['index', 'show', 'create', 'delete']);
+                Route::apiResource('', ImageController::class)
+                    ->only(['index', 'show', 'create', 'delete'])
+                    ->middlewareFor('create', 'throttle:upload');
             });
     });

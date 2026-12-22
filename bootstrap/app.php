@@ -122,5 +122,14 @@ return Application::configure(basePath: dirname(__DIR__))
                 $limitByUsername->by($request->path() . '|' . $request->input('username')),
             ];
         });
+
+        RateLimiter::for('upload', function (Request $request) {
+            $userId = $request->user()->id;
+
+            return [
+                Limit::perMinute(30)->by("upload:minute:$userId"),
+                Limit::perDay(1000)->by("upload:day:$userId"),
+            ];
+        });
     })
     ->create();
