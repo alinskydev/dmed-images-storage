@@ -10,10 +10,14 @@ if (!function_exists('user')) {
 }
 
 if (!function_exists('setUser')) {
-    function setUser(User|int|null $user): ?User
+    function setUser(User|int|null $user, bool $withTrashed = false): ?User
     {
         if ($user !== null && !($user instanceof User)) {
-            $user = User::query()->findOrFail($user);
+            $user = User::query()
+                ->when($withTrashed, function ($query) {
+                    $query->withTrashed();
+                })
+                ->findOrFail($user);
         }
 
         request()->setUserResolver(fn() => $user);

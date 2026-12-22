@@ -14,6 +14,7 @@ return new class() extends Migration
             $table->string('password');
             $table->timestamp('created_at')->index();
             $table->timestamp('updated_at');
+            $table->softDeletes();
         });
     }
 

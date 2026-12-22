@@ -3,6 +3,7 @@
 namespace Modules\User\Models;
 
 use App\Base\Model;
+use App\Base\Model\ModelSoftDeleteTrait;
 use Illuminate\Auth\Authenticatable;
 use Illuminate\Contracts\Auth\Access\Authorizable as AuthorizableContract;
 use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
@@ -21,6 +22,8 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
     use Authenticatable;
     use Authorizable;
     use HasApiTokens;
+
+    use ModelSoftDeleteTrait;
 
     protected $table = 'user';
 
