@@ -8,11 +8,18 @@ use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Route as RouteFacade;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Intervention\Image\Drivers\Gd\Driver;
+use Intervention\Image\ImageManager;
 use Laravel\Sanctum\Sanctum;
 use Modules\User\Models\AccessToken;
 
 class AppServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        $this->app->singleton(ImageManager::class, fn() => new ImageManager(new Driver()));
+    }
+
     public function boot(): void
     {
         $this->registerDeprecationHandler();
