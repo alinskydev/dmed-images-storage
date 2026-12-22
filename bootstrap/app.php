@@ -1,7 +1,7 @@
 <?php
 
+use App\Base\Application;
 use Illuminate\Cache\RateLimiting\Limit;
-use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
@@ -26,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
         );
     })
     ->booting(function () {
+        Route::pattern('id', '[0-9]+');
         Route::pattern('model', '[0-9]+');
 
         RateLimiter::for('api', function (Request $request) {
