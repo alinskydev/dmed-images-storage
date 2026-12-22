@@ -40,7 +40,7 @@ class ImageService extends ModelService
             throw new ImageException(ImageException::UNREADABLE);
         }
 
-        $content = (string)$image->encode(new WebpEncoder(quality: 80));
+        $content = (string)$image->encode(new WebpEncoder(quality: 90));
         $path = "images/{$this->model->user_id}/$hash.webp";
 
         $this->model->hash = $hash;
