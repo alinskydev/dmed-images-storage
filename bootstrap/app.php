@@ -116,11 +116,11 @@ return Application::configure(basePath: dirname(__DIR__))
 
         RateLimiter::for('auth', function (Request $request) {
             $limitByIp = Limit::perMinute(5);
-            $limitByUsername = $request->filled('username') ? Limit::perHour(50) : Limit::none();
+            $limitByUsername = $request->filled('username') ? Limit::perHour(10) : Limit::none();
 
             return [
                 $limitByIp->by($request->path() . '|' . $request->ip()),
-                $limitByUsername->by($request->path() . '|' . $request->input('username')),
+                $limitByUsername->by($request->path() . '|' . $request->input('username') . '|' . $request->ip()),
             ];
         });
 
