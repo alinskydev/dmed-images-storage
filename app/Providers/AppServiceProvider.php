@@ -2,23 +2,22 @@
 
 namespace App\Providers;
 
+use App\Controllers\ResourceController;
+use Illuminate\Routing\Route;
+use Illuminate\Support\Facades\Route as RouteFacade;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\Sanctum;
+use Modules\User\Models\AccessToken;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
-    public function register(): void
-    {
-        //
-    }
-
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
-        //
+        Sanctum::usePersonalAccessTokenModel(AccessToken::class);
+
+        RouteFacade::bind('model', function (string $value, Route $route) {
+            $controller = $route->getController();
+            return $controller instanceof ResourceController ? $controller->resolveRouteModel($value) : $value;
+        });
     }
 }
