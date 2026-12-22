@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\ServiceProvider;
 use Symfony\Component\Console\Output\StreamOutput;
 
@@ -24,6 +25,8 @@ class MigrateCommand extends Command
 
         app()->register(DBProjectStructureServiceProvider::class);
         Artisan::call('migrate:fresh', [], new StreamOutput($stream));
+
+        Storage::deleteDirectory('images');
 
         $this->alert('Seeders');
 
