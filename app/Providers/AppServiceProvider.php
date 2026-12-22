@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Controllers\ResourceController;
+use App\Helpers\RouteHelper;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Route as RouteFacade;
@@ -42,6 +43,12 @@ class AppServiceProvider extends ServiceProvider
         RouteFacade::bind('model', function (string $value, Route $route) {
             $controller = $route->getController();
             return $controller instanceof ResourceController ? $controller->resolveRouteModel($value) : $value;
+        });
+
+        $this->app->booted(function () {
+            if (!$this->app->routesAreCached()) {
+                RouteHelper::fullRouteNames($this->app['router']->getRoutes());
+            }
         });
     }
 
