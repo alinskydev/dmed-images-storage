@@ -14,6 +14,7 @@ class FeatureTestCase extends BaseTestCase
 
     protected $defaultHeaders = [
         'Accept' => 'application/json',
+        'Accept-Language' => 'en',
     ];
 
     public array $connectionsToTransact = [

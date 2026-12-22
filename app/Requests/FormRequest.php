@@ -10,6 +10,14 @@ class FormRequest extends BaseFormRequest
 
     protected array $defaults = [];
 
+    public function attributes(): array
+    {
+        $attributes = array_keys($this->rules());
+        $attributes = array_combine($attributes, $attributes);
+
+        return array_map(fn($value) => __("fields.$value"), $attributes);
+    }
+
     protected function passedValidation(): void
     {
         parent::passedValidation();

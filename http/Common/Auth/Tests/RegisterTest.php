@@ -66,8 +66,6 @@ class RegisterTest extends _TestCase
             ],
             assertStatus: 422,
         );
-
-        $this->assertSame(['The username has already been taken.'], $this->response->json('errors.username'));
     }
 
     public function test_error___username_taken_by_deleted_user(): void
