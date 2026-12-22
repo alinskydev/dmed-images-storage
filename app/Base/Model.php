@@ -17,6 +17,8 @@ class Model extends BaseModel
 {
     use ModelSafelyTrait;
 
+    protected static string $builder = EloquentBuilder::class;
+
     public string $resourceClass = Resource::class;
 
     private static array $classProperties = [];
@@ -42,14 +44,6 @@ class Model extends BaseModel
         return $date->format($this->dateFormat ?? 'Y-m-d H:i:s');
     }
 
-    /**
-     * @param class-string<EloquentBuilder>|null $builderClass
-     */
-    public function newEloquentBuilder($query, $builderClass = null)
-    {
-        $builderClass ??= EloquentBuilder::class;
-        return new $builderClass($query);
-    }
 
     protected function setKeysForSaveQuery($query)
     {
