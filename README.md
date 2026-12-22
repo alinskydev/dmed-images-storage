@@ -1,58 +1,44 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# DMED Images Storage
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Сделал все из задания, включая пункты со звездочкой.
 
-## About Laravel
+Старался не писать слишком просто (все в одном контроллере), но и не переусложнять. Структура примерно та, к которой я привык в рабочих проектах: домен в `modules/`, HTTP в `http/`, общее ядро в `app/`. Repository не использовал, поверх Eloquent он бы просто дублировал его методы, а логика и так лежит в сервисах моделей.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Сама структура тут не принципиальна, под другую перестроиться несложно. Важно, чтобы она была единой и строгой на весь проект.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Как сделал
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Авторизация на Sanctum, по токену.
 
-## Learning Laravel
+Принимаются только PNG и JPEG, тип проверяется по содержимому, а не по расширению. До 5 МБ и не больше 4096x4096.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Через закрытые роуты пользователь получает только свои картинки. Просмотр, скачивание или удаление чужой по ID дают 404, как будто ее нет. Исключение одно, временная ссылка, про нее ниже.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Все картинки пересжимаю в WebP с качеством 90, размеры не трогаю. Заодно отрезаются EXIF и всякие вставки в файл.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+Дубли ловлю по хэшу файла в пределах пользователя. Если человек грузит ту же картинку повторно, получает ошибку с ID уже загруженной.
 
-## Agentic Development
+Под 100 000+ в день: сжатие идет в очереди, таблица разбита на партиции по пользователю, файлы разложены по папкам с датами, на загрузку стоят лимиты.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Что было неоднозначно
+
+"Получение изображения" можно понять и как данные, и как сам файл. Сделал оба варианта. Плюс к каждой картинке отдаю временную ссылку, чтобы ее можно было вставить в `<img>`, тег ведь не передает токен. Да, такая ссылка работает у любого, у кого она есть, пока не истечет, но иначе на каждую картинку в списке нужен отдельный запрос с токеном.
+
+Не был уверен, переводить все в WebP или оставлять родной формат. В задании сказано, что формат менять можно, но не обязательно. Выбрал WebP, он сжимает заметно лучше, и его понимают все современные браузеры, но есть проблемы на других устройствах.
+
+Квоты на общий объем нет, только лимиты на частоту загрузок. Хранить в S3 можно без правок кода, все идет через `Storage`.
+
+## Запуск
+
+Нужны PHP 8.3+ с GD (с WebP), PostgreSQL и Redis. Корень сайта `public`.
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+cp .env.example .env
+composer install
+php artisan key:generate
+php artisan app:migrate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Для удобства проверки есть две команды. `php artisan app:migrate` разворачивает базу с нуля: миграции, тестовые данные и связи. `php artisan app:test` делает то же самое и сразу прогоняет все тесты.
 
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Пользователь для проверки `client_1@local.host` / `User_1234`.
