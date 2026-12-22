@@ -6,6 +6,7 @@ use App\Base\Model;
 use App\Observers\UserIdObserver;
 use Illuminate\Http\UploadedFile;
 use Modules\Image\Observers\ImageObserver;
+use Modules\Image\Resources\ImageResource;
 use Modules\Image\Services\Image\ImageService;
 
 /**
@@ -19,6 +20,8 @@ use Modules\Image\Services\Image\ImageService;
  * @property int $height
  * @property string $created_at
  * @property string $updated_at
+ *
+ * @property class-string<ImageResource> $resourceClass
  */
 class Image extends Model
 {
@@ -27,6 +30,8 @@ class Image extends Model
     protected $hidden = [
         'path',
     ];
+
+    public string $resourceClass = ImageResource::class;
 
     public UploadedFile $file;
 
