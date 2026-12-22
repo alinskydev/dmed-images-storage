@@ -49,30 +49,33 @@ class FeatureTestCase extends BaseTestCase
         array $query = [],
         array $body = [],
         int $assertStatus = 200,
+        int $throttleCount = 0,
     ): void {
         $url = $this->requestUrl . ($path ? "/$path" : '');
         $queryString = http_build_query($query);
 
-        $this->response = $this->call(
-            method: $method,
-            uri: $queryString ? "$url?$queryString" : $url,
-            parameters: $body,
-            server: $this->transformHeadersToServerVars(array_merge($this->defaultHeaders, $this->requestHeaders)),
-        );
-
-        try {
-            $this->response->assertStatus($assertStatus);
-        } catch (\Throwable $e) {
-            $response = $this->response->baseResponse;
-
-            $content = json_encode(
-                json_decode($response->getContent()),
-                JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
+        for ($i = 0; $i <= $throttleCount; $i++) {
+            $this->response = $this->call(
+                method: $method,
+                uri: $queryString ? "$url?$queryString" : $url,
+                parameters: $body,
+                server: $this->transformHeadersToServerVars(array_merge($this->defaultHeaders, $this->requestHeaders)),
             );
 
-            $response->setContent(stripcslashes($content));
+            try {
+                $this->response->assertStatus($throttleCount > 0 && $i === $throttleCount ? 429 : $assertStatus);
+            } catch (\Throwable $e) {
+                $response = $this->response->baseResponse;
 
-            throw new \Exception($response);
+                $content = json_encode(
+                    json_decode($response->getContent()),
+                    JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
+                );
+
+                $response->setContent(stripcslashes($content));
+
+                throw new \Exception($response);
+            }
         }
     }
 }
