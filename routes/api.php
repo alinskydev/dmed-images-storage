@@ -9,14 +9,6 @@ Route::middleware([
     'api',
     'throttle:api',
 ])->group(function () {
-    Route::prefix('admin')
-        ->middleware([
-            'auth:sanctum',
-            UserTypeMiddleware::for(UserTypeEnum::ADMIN),
-            IdempotencyMiddleware::class,
-        ])
-        ->group(glob(base_path('http/Admin/*/routes.php')));
-
     Route::prefix('client')
         ->middleware([
             'auth:sanctum',
