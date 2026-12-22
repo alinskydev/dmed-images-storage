@@ -7,16 +7,18 @@
          stopOnError="true"
 >
     <testsuites>
-        <testsuite name="Unit">
-            <directory>tests/Unit</directory>
+        <testsuite name="Domain">
+            <directory suffix="Test.php">./modules</directory>
         </testsuite>
         <testsuite name="Feature">
-            <directory>tests/Feature</directory>
+            <directory suffix="Test.php">./http</directory>
         </testsuite>
     </testsuites>
     <source>
         <include>
             <directory>app</directory>
+            <directory>http</directory>
+            <directory>modules</directory>
         </include>
     </source>
     <php>
