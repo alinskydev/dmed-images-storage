@@ -22,7 +22,7 @@ class IdempotencyMiddleware
         $idempotencyKey = md5($idempotencyKey);
         $cacheKey = "http_idempotency:$id:$path:$idempotencyKey";
 
-        $lock = Cache::lock("$cacheKey:lock", 60);
+        $lock = Cache::lock("$cacheKey:lock", 120);
 
         if (!$lock->get()) {
             abort(409, __('A request with this Idempotency-Key is already in progress'));
