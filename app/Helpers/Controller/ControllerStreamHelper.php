@@ -12,6 +12,7 @@ class ControllerStreamHelper
         ?string $path = null,
         ?string $content = null,
         bool $shouldBeDeleted = false,
+        array $headers = [],
     ): StreamedResponse {
         if ($content === null && $path === null) {
             throw new \InvalidArgumentException('Either $path or $content must be passed');
@@ -30,6 +31,7 @@ class ControllerStreamHelper
                 }
             },
             name: $name,
+            headers: $headers,
         );
     }
 }

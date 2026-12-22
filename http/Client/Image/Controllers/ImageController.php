@@ -29,6 +29,7 @@ class ImageController extends ResourceController
         return ControllerStreamHelper::download(
             name: $name,
             path: $path,
+            headers: ['Content-Type' => 'image/webp'],
         );
     }
 }
