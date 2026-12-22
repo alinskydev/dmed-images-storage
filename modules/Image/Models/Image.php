@@ -28,7 +28,7 @@ class Image extends Model
         'path',
     ];
 
-    public ?UploadedFile $file = null;
+    public UploadedFile $file;
 
     public function getService(): ImageService
     {
