@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Controllers\ResourceController;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Route as RouteFacade;
 use Illuminate\Support\ServiceProvider;
@@ -14,6 +15,12 @@ class AppServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
+        $this->registerDeprecationHandler();
+
+        if ($this->app->environment(['local', 'testing'])) {
+            Model::preventLazyLoading();
+        }
+
         Password::defaults(function () {
             return Password::min(8)
                 ->max(32)
@@ -29,5 +36,22 @@ class AppServiceProvider extends ServiceProvider
             $controller = $route->getController();
             return $controller instanceof ResourceController ? $controller->resolveRouteModel($value) : $value;
         });
+    }
+
+    private function registerDeprecationHandler(): void
+    {
+        if (!app()->isProduction()) {
+            $previousHandler = set_error_handler(function ($level, $message, $file, $line) use (&$previousHandler) {
+                if ($level !== E_DEPRECATED && $level !== E_USER_DEPRECATED) {
+                    return $previousHandler($level, $message, $file, $line);
+                }
+
+                if (str_contains(str_replace('\\', '/', $file), 'vendor/laravel/framework/src/Illuminate')) {
+                    return true;
+                }
+
+                throw new \ErrorException($message, 0, $level, $file, $line);
+            });
+        }
     }
 }
