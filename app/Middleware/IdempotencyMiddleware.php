@@ -17,7 +17,7 @@ class IdempotencyMiddleware
             return $next($request);
         }
 
-        $id = user()?->id ?? $request->ip();
+        $id = user()->id;
         $path = $request->path();
         $idempotencyKey = md5($idempotencyKey);
         $cacheKey = "http_idempotency:$id:$path:$idempotencyKey";
